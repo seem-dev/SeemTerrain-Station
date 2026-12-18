@@ -1,3 +1,5 @@
+local Types = require(script.Parent.extensions.Types) -- use for newer versions so all types are in one file
+
 --[[
 	Mountains - SeemTerrainGen-1 Map-Config
 
@@ -24,7 +26,7 @@ function GetBottomLeftPositionOfPart(part: BasePart)
 	return BottomLeftPosition;
 end
 
-local MaterialList: MaterialsList = {
+local MaterialList: Types.MaterialsList = {
 	
 	extensions = {
 		FastGen = {
@@ -32,7 +34,16 @@ local MaterialList: MaterialsList = {
 		},
 
 		CustomExtensions = { 
-			"SeaLevelExt"--, "MountainFiller"
+			SeaLevelExt = {
+				Enabled = true,
+				SeaLevel = 1, -- height of the water (from upper surface; like from a part) in world-axis.
+				ExtraWater = 800, -- means: Borders + ExtraWater; Water will be filled to only the positions (not the terrain), so you need to add a little extra.
+				Thickness = 20, -- simpyly the thickness of the sea
+				BallRadius = 5, -- the thickness of the terrain-balls
+				-- Higher = more "fluffed"
+				-- lower = less "fluffed"
+				-- a low ballradius, e.g. 2, will result in bad resolutin (connections)
+			}
 		}
 	},
 	
@@ -44,7 +55,7 @@ local MaterialList: MaterialsList = {
 	Steps = 2.5,
 	BallRadius = 8,
 	CenterPosition = GetBottomLeftPositionOfPart(workspace.Baseplate),
-	Size = Vector3.new(2048, 0, 2048),
+	Size = Vector3.new(1000, 0, 1000),
 	Seed = 3,
 
 	InstDistributionScale = 0.8,
@@ -93,7 +104,7 @@ local MaterialList: MaterialsList = {
 	Octaves = 15,
 	OctaveStartAmp = 1,
 	
-	-- ridged; I accidently named it "rigged" in SeemTerrainGen-1... I'll change it to "ridged" soon!
+	-- ridged
 	method = "rigged",
 	weight = 1,
 	sharpness = 1,
@@ -343,216 +354,6 @@ local MaterialList: MaterialsList = {
 
 
 	}
-}
-
-export type SingleLayer = { 
-	--[[
-	SameMaterialLevelNoise is applied to the thresholds of the layer thresholds to
-	get more realism (so the thresholds are not static and completely linear, which would be like using the terrain editor's paint tool with a big brush size)
-	]]
-	SameMaterialLevelNoiseScale: number?, -- 0-1: controlls how realistic the layer-threshold-noise should be; softer/less realistic(less noisy) = low, more realistic(more noisy) = high
-	SameMaterialLevelNoiseLength: number?, -- studs: controlls the length of the nois (the "points" are being pushed out more)
-	SameMaterialLevelNoiseSeed: number?, -- infinite
-
-	--[[
-	works like MaterialNoiseScale;
-	InnerMaterialNoise controlls how much the inner materials (materials of a layer)
-	should be put/squashed in the layer.
-	Works strongly together with SameMaterialLevelNoise (visible effects may only come dependant on SameMaterialLevelNoise)
-	]]
-	InnerMaterialNoiseScale: number?, -- 0-1: controlls how much the inner materials (materials of a layer) should be put/squashed in(and so together). less mixed (less-distributed-materials) = lower, more mixed (more-distributed-materials) = higher
-	InnerMaterialNoiseStrength: number?, -- studs: controlls the strength of the amount of distributed materials 
-	InnerMaterialNoiseSeed: number?, -- infinite
-
-	List: {
-		{
-			Threshold: number, -- the threshold for this layer
-			Material: Enum.Material, -- the material for this layer
-
-			-- stores all the positions of each loops. I've stopped using this at some point, because
-			-- i didn't have a use for this and loading it in the created folders too, just was unnecessary..
-			-- still works though. You can completely use this (it is meant for e.g biome-detection, coordinates, metadata, etc.)
-			_Positions: {{pos: Vector3, mat: Enum.Material}}?,
-
-			-- optional Instancing
-			Instancing: {
-				-- instance tbl
-				{
-					Threshold: number, -- the threshold of the instance-category
-
-					Instances: { -- instance-group in instance-category
-						{
-							Threshold: number, -- 0-1 the threshold of the instance
-							Instance: Instance, -- the instance
-							MaxHeight: number, -- studs: max height of the instance. independant of the range
-							MaxSlope: number, -- deg: the maximum slope of the instance. this controlls wether the instance should spawn on e.g cliffs or smooth ills, flattened areas, etc. just play around to find your fitting space: > 0
-							Offset: number?, -- the offset on the y-axis (negative also allowed)
-							FaceNormal: boolean?, -- wethere the instance should face the normal of the ground (raycasting)
-
-							-- these rotations are used to get more realism(variation); rotating the instance on axis
-							MinRandomRotations: {
-								x: number,
-								y: number,
-								z: number
-							},
-
-							MaxRandomRotations: {
-								x: number,
-								y: number,
-								z: number
-							},
-
-							-- these rotations are used to get more realism(variation); rotating the instance on axis
-							MinRandomScale: number,
-							MaxRandomScale: number
-						}
-					}
-				}
-			}?
-		}
-	}
-
-}
-
-export type Layers = {
-	-- the string here is the range. Format:
-	--(starting height) to (ending height)
-	-- pay attention to the whitespaces(they should be included to).
-	-- both heights may be negative, but ending height must always be bigger than starting height.
-	-- how to know which heights to do? Simply generate a prototype first(first-generation),
-	-- then spawn a part and move it to whereever you want your materials(layers) to be, then copy the position, etc.
-	[string]: SingleLayer
-}
-
-export type MaterialsList = {
-	BallRadius: number,
-	Size: Vector3, -- size of the map
-	CenterPosition: Vector3, -- from where the Generation should start. The Generation is going to the +x and +z of the global axis.
-	Seed: number, -- infinite
-
-	--[[
-	Used in GenerateProps. InstancingSteps is the same as Step, but just for GenerateProps.
-	]]
-	InstancingSteps: number, -- density: > 1: less density(instances being placed) = higher (e.g 50), more density = lower (e.g 30). Don't go to low as this may freeze Studio (be careful at < 15-20). like steps in GenerateTerrain
-	InstancingSeed: number, -- infinite
-	
-
-	--[[
-	InstDistribution noise controlls the noise distribution (picking) of the instances:
-	e.g a lower scale means that more of the same instance is being picked (just like in MaterialNoise where a lower scale means bigger biomes. Here is the instance-pick meant (though it is the same effect as MaterialNoise)),
-	so less variation. But a bigger noise scale means that more different instances are being picked (more randomization)
-	]]
-	InstDistributionScale: number, -- 0-1: lower = less random instance-picking, bigger = more random instance-picking; more realistic
-	InstDistributionSeed: number, -- infinite
-	InstDistributionLength: number, -- strength, not studs! I have to change this to strength soon.
-
-	--[[
-		instNoise is applied to the position of the point on the x and z (noisy offset).
-		Just like SameMaterialLevelNoiseScale!
-	]]
-	instNoiseScale: number, -- 0-1: controlls on how randomized(noisy) the x&z offset should be. lower = more grid-like, bigger = less grid-like; more realistic
-	instNoiseLength: number, -- studs: controlls the length of the noisy offset. more grid/perfect-like = lower (e.g 15), more realistic = higher (e.g 300)
-	instNoiseSeed: number, -- infinite
-	InstIgnoreWater: boolean, -- wether instances should ignore water
-	
-	Falloff: { 
-		Enabled: boolean, -- wethere falloff is enabled or not
-		Start: number, -- where the falloff should start within the map/texture. 0-1: e.g 0.5 everything till 0.5 (0.5 in 50% of the map's radius to the center) is a normal map, but then at 0.5% the falloff(wether reversed or not) is applied.
-		Strength: number, -- 0-inf
-		Interpolation: "linear" | "smoothstep" | "KenPerlin_smoothstep", -- only smoothstep supported currently
-		CornerRadius: number?, -- relative to its own Sizes(X and Z)
-		FalloffRadius: number?, -- studs; works like CornerRadius
-		Reversed: boolean?, -- wether the falloff should be reversed or not (true are like "organic walls", false is a normal falloff)
-		FallOffAxis: "X" | "Z" | "XZ"? -- choose XZ (only supported one)
-	},
-
-	Thickness: {
-		ThicknessNumber: number, -- how much of a thickness/depth (loops) should be proceeded
-		Direction: "up" | "down", -- where the direction should be done.
-		Steps: number?, -- > 1 (e.g 1) steps of the loops. Remember your BallRadius to set the correct step here, so you save speed and performance.
-		Power: number? -- > 0 (e.g 5) Multiplied to the Steps(in thickness), meaning this acts as a controller of how much to spread the thickness.
-	},
-
-	WaitDuration: number, -- called every x loop
-	Steps: number, -- faster/low-resolution = higher (e.g 5), slower/better-resolution = lower (e.g 2)
-
-	-- batching so studio doesn't freeze
-	BatchingEnabled: boolean,
-	BatchTime: number, -- when the wait is called (0.02 is what I use, but is that important, or am I just being laughed at?)
-	BatchWait: number, -- wait-time: set this to low or directly 0(will be rounded to ~0.03 due to task.wait). This is called every z loop.
-
-	-- these tables indicate biome-properties.
-	-- you always need to make a new value in each table for another biome
-	Amplitudes: {number}, -- amplitudes, describing the height of the mountains/hills
-	NoiseScales: {number}, -- 0-1: softer/stretched/longer = smaller, steeper/shortened/smaller = higher
-	Powers: {number}, -- how much flattened areas there should be (smaller mountains, less hills; everything(hills, mountains) are sunken in the ground)
-	-- 0-1: push mountains/hills even more out (than normal), > 1: more flattened areas(as described above)
-
-	-- Octaves (FBM - Fractional Brownian motion)
-	--[[
-		FBM are layers of different noise-maps being stacked onto each other, meaning
-		you get more details (as in each octave the map gets more densed; scale is being pushed).
-		Use this for setting the details of the map (e.g octave of 1 makes the map, like mountains really smooth)
-	]]
-	lacunarities: {number}, -- > 1 controlls how many details are being pushed into the texture, meaning more details, which results in more steepness
-	gains: {number}, -- 0-1: directly controlls how steep the points of the noise-maps should be (they are being pushed up)
-	RandomOctaveSeed: boolean, -- wethere the generated fbm noise-maps, should have a different seed (meaning they are not stacked onto each other with having their position; mostly set to false. But making it true is also cool!)
-	Octaves: number, -- octaves for fbm (how many noise-maps should be generated). 1-5 makes the biggest visible effect, 5-10 still gives visible changes, but > 10 does not make any visible change at all.
-	OctaveStartAmp: number, -- the start amplitude (not the main amplitudes for the height of the noise texture) in the octaves which is multiplied with the gain, meaning this OctaveStartAmp gets lower and lower (as gain is typically 0-1)
-
-	--[[
-	Remember the thresholds when adding a new table(like biome, layer, singlelayer, etc!).
-	They need to be in order(from small to big(1 at the end)).
-	If you don't understand what I mean with that, look at some example MaterialLists.
-	]]
-	MaterialsList: {
-		{ -- biome
-			BiomeName: string, -- biome name, used in temporary memory table and folder in loaded-props(workspace)
-			Threshold: number, -- threshold, 0-1
-			FallbackMaterial: Enum.Material, -- fallback material if you've configured something wrong (e.g CrackedLaval so you see where your mistake is)
-			_Positions: {{pos: Vector3, mat: Enum.Material}}?,
-			Layers: Layers, -- material layers storing instances, materials
-
-			-- height material blending
-			LayerNoiseScale: number?, -- 0-1: how realistic and randomized(noisy) the layer-blending should be
-			LayerNoiseLength: number?,  -- studs: how long the blending should be (e.g 15)
-
-			-- biome blending (with other biomes)
-			BiomNoiseLength: number?, -- studs: how long the blending should be (e.g 15)
-			BiomNoiseScale: number?, -- 0-1: how realistic and randomized(noisy) the layer-blending should be
-		}
-	},
-	
-	method: "normal" | "rigged",
-	weight: number, -- used in ridged Multifractual noise (octaves); explanation in SeemTerrainGen_1_Utils.GetRidgeMultifractal
-	sharpness: number, -- used in ridged Multifractual noise (octaves); explanation in SeemTerrainGen_1_Utils.GetRidgeMultifractal
-	offset: number, -- used in ridged Multifractal noise to make sure there will definetly be octaves (like a safe value); read more in SeemTerrainGen_1_Utils.GetRidgeMultifractal
-
-	MaterialNoiseScale: number?, -- 0-1. this controlls how many of the biomes (in MaterialsList) should be put/squashed into the map. less biomes/bigger biomes = low, more biomes/smaller biomes = high
-	MaterialNoiseStrength: number?, -- mostly 1, must be > 0. never tested it with lower than 0, but is completely ok from the logic. this acts just like a strength (easier controll for MaterialNoiseScale)
-	MaterialNoiseSeed: number?, -- infinite
-
-	extensions: extensions?
-}
-
-export type FastGen = {
-	chunks: number
-}
-
-export type CustomExtensions = "MountainFiller" 
-| "LayerExt" 
-| "MountainCreator"
-| "IslandCreator"
-| "SeaLevelExt"
-
-export type Extension = {
-	Initialization: () -> ()?
-}
-
-export type extensions = {
-	FastGen: FastGen?,
-
-	CustomExtensions: {CustomExtensions}?
 }
 
 return MaterialList

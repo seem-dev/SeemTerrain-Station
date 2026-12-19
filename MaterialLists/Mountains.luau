@@ -12,8 +12,14 @@ local Types = require(script.Parent.extensions.Types) -- use for newer versions 
 	X (Twitter): https://x.com/Seem657593
 	Youtube: https://www.youtube.com/@Seem-dev
 	Tiktok: https://www.tiktok.com/@seem44014
+	
+	--
+	Scroll down for Base-Settings (below Helper Functions)!
 ]]
 
+-- HELPER FUNCTIONS
+
+-- Gets the Bottom-Left-Position of a BasePart
 function GetBottomLeftPositionOfPart(part: BasePart)
 	local BottomLeftPosition = nil;
 
@@ -26,6 +32,13 @@ function GetBottomLeftPositionOfPart(part: BasePart)
 	return BottomLeftPosition;
 end
 
+-- BASE SETTINGS
+local POSITION = GetBottomLeftPositionOfPart(workspace.Baseplate)
+local SIZE = Vector3.new(1000, 0, 1000)
+local SEED = 2
+local WATER_HEIGHT = 20
+
+-- MAIN (MATERIALLIST)
 local MaterialList: Types.MaterialsList = {
 	
 	extensions = {
@@ -36,7 +49,7 @@ local MaterialList: Types.MaterialsList = {
 		CustomExtensions = { 
 			SeaLevelExt = {
 				Enabled = true,
-				SeaLevel = 1, -- height of the water (from upper surface; like from a part) in world-axis.
+				SeaLevel = WATER_HEIGHT, -- height of the water (from upper surface; like from a part) in world-axis.
 				ExtraWater = 800, -- means: Borders + ExtraWater; Water will be filled to only the positions (not the terrain), so you need to add a little extra.
 				Thickness = 20, -- simpyly the thickness of the sea
 				BallRadius = 5, -- the thickness of the terrain-balls
@@ -54,9 +67,9 @@ local MaterialList: Types.MaterialsList = {
 	WaitDuration = 0.03,
 	Steps = 2.5,
 	BallRadius = 8,
-	CenterPosition = GetBottomLeftPositionOfPart(workspace.Baseplate),
-	Size = Vector3.new(1000, 0, 1000),
-	Seed = 3,
+	CenterPosition = POSITION,
+	Size = SIZE,
+	Seed = SEED,
 
 	InstDistributionScale = 0.8,
 	InstDistributionSeed = 242143,
@@ -106,9 +119,9 @@ local MaterialList: Types.MaterialsList = {
 	
 	-- ridged
 	method = "rigged",
-	weight = 1,
-	sharpness = 1,
-	offset = 0.5,
+	weight = 0.9,
+	sharpness = 1, -- below 0 will say: "Extents can not be empty"
+	offset = 0.3,
 
 	MaterialsList = {
 		{

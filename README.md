@@ -1,11 +1,12 @@
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/1a4698f6-11fd-4dba-9c1b-13d2dd2497d8" alt="Logo" />
+</div>
 
 # SeemTerrain
 
 SeemTerrain is a free Roblox Studio Plugin about World-Environment where you can procedurally create Terrain (with props) using SeemTerrainGen-1. 
 
 Newly added, you can also create dynamic weather with particles and day-/night-cycle using SeemsWeather.
-
-
 
 
 ## NOTE

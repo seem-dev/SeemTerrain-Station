@@ -1,7 +1,7 @@
 
 # SeemsWeather
 
-SeemsWeather is a Weather-Lighting Utility Module used in the SeemTerrain Roblox Studio Plugin.
+SeemsWeather is a small Weather-Lighting Utility Library used in the SeemTerrain Roblox Studio Plugin.
 
 
 ## NOTE

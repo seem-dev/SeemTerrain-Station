@@ -8,10 +8,6 @@ SeemTerrain is a free Roblox Studio Plugin about World-Environment where you can
 
 Newly added, you can also create dynamic weather with particles and day-/night-cycle using SeemsWeather.
 
-
-## NOTE
-
-SeemTerrain is currently only published as a Roblox Studio Plugin, as the code is very isolated and unorganized. I hope to make SeemTerrain Open-Source soon.
 ## Installation
 
 To install SeemTerrain as a plugin, go to
